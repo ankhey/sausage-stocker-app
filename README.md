@@ -74,6 +74,14 @@ and on the Products and Batch Ledger search boxes. It uses the phone's rear came
 - Camera access requires HTTPS (or localhost). If permission is denied, you can type the code in the scanner window instead.
 
 
+
+## Interface and navigation (redesign)
+- Sidebar with grouped, collapsible menus: full width on desktop, icon rail on tablets, slide-in drawer on phones. Your choice of rail/full is remembered.
+- Live badges on menu items come from real records (expiring batches, quarantined returns, batches awaiting verification, suppliers expected today, items waiting to synchronize).
+- Floating quick-action console: Record sales, Receive stock, Transfer stock, Process returns, Record wastage (only what your role may do).
+- Single navigation config `src/nav.ts`; `tests/navigation.test.ts` checks every menu entry and quick action against the real routes.
+- Full UI-to-backend mapping: `docs/FUNCTIONALITY_MAP.md`. No database migration was needed for the redesign.
+
 ## Level 2 progress
 All Level 2 screens are now written (not yet run against a real database or browser):
 - **Record Sales:** scan/type codes, multi-row sale, server-side FEFO, manual batch choice (owner/admin, reason), offline "Pending synchronization" with server re-validation.

@@ -4,13 +4,23 @@ import { PageHeader, State } from '../components/ui';
 import { loadDashboard } from '../data/dashboard';
 import { CATEGORY_LABEL, RISK_LABEL } from '../domain/expiry';
 import { MOVEMENT_LABEL } from '../domain/history';
+import { useAlerts } from '../hooks/useAlerts';
 import { useOnline } from '../hooks/useOnline';
 import { useQuery } from '../hooks/useQuery';
+
+function Stat({ to, label, value, sub, tone, wide }: { to: string; label: string; value: string | number; sub: string; tone?: 'alert'; wide?: boolean }) {
+  return (
+    <Link to={to} className={`card stat${wide ? ' wide' : ''}`}>
+      <span className="muted">{label}</span><strong className={tone === 'alert' && Number(value) > 0 ? 'error' : ''}>{value}</strong><small className="muted">{sub}</small>
+    </Link>
+  );
+}
 
 export function DashboardPage() {
   const shopId = useShopId();
   const q = useQuery(() => loadDashboard(shopId), [shopId]);
   const online = useOnline();
+  const { deliveriesToday } = useAlerts();
   const d = q.data;
   return <>
     <PageHeader title="Dashboard" actions={<button onClick={q.reload}>Refresh</button>} />
@@ -18,16 +28,18 @@ export function DashboardPage() {
     {d && <>
       {d.pendingSync > 0 && <div className="banner warn-banner" role="status">{d.pendingSync} item(s) pending synchronization on this device. <Link to="/sales">Review</Link></div>}
       <div className="stats">
-        <div className="card wide"><span className="muted">Sellable packets</span><strong>{d.sellablePackets.toLocaleString()}</strong>
-          <small className="muted">in date, released, in saleable storage</small></div>
-        <div className="card"><span className="muted">Quarantined</span><strong>{d.quarantinedPackets}</strong><small className="muted">packets, not for sale</small></div>
-        <div className="card"><span className="muted">Today's sales</span><strong>{d.salesToday.packets}</strong><small className="muted">packets · {d.salesToday.transactions} sale(s)</small></div>
-        <div className="card"><span className="muted">Expired – review</span><strong className={d.expiredBatches ? 'error' : ''}>{d.expiredBatches}</strong><small className="muted">batches · {d.expiredPackets} packets</small></div>
-        <div className="card"><span className="muted">Approaching expiry</span><strong>{d.approachingBatches}</strong><small className="muted">batches</small></div>
-        <div className="card"><span className="muted">Estimated at risk</span><strong>{d.packetsAtRisk}</strong><small className="muted">packets (estimate)</small></div>
-        <div className="card"><span className="muted">Products</span><strong>{d.productCount}</strong><small className="muted">{d.activeSuppliers} active suppliers</small></div>
-        {d.needsVerification > 0 && <div className="card"><span className="muted">Needs verification</span><strong className="error">{d.needsVerification}</strong><small className="muted">batches blocked from sale</small></div>}
+        <Stat to="/ledger" wide label="Sellable packets" value={d.sellablePackets.toLocaleString()} sub="in date, released, in saleable storage" />
+        <Stat to="/returns" label="Quarantined" value={d.quarantinedPackets} sub="packets, not for sale" />
+        <Stat to="/sales" label="Today's sales" value={d.salesToday.packets} sub={`packets · ${d.salesToday.transactions} sale(s)`} />
+        <Stat to="/expiry" tone="alert" label="Expired – review" value={d.expiredBatches} sub={`batches · ${d.expiredPackets} packets`} />
+        <Stat to="/expiry" label="Approaching expiry" value={d.approachingBatches} sub="batches" />
+        <Stat to="/expiry" label="Estimated at risk" value={d.packetsAtRisk} sub="packets (estimate)" />
+        <Stat to="/products" label="Products" value={d.productCount} sub={`${d.activeSuppliers} active suppliers`} />
+        {d.needsVerification > 0 && <Stat to="/transfers" tone="alert" label="Needs verification" value={d.needsVerification} sub="batches blocked from sale" />}
       </div>
+      {deliveriesToday.length > 0 && (
+        <div className="banner" role="status"><strong>Deliveries expected today:</strong> {deliveriesToday.join(', ')}. <Link to="/receive">Receive stock</Link></div>
+      )}
       {d.productCount === 0 && <p className="muted">No products yet. <Link to="/products">Register your first product.</Link></p>}
 
       <h2>Needs attention</h2>
