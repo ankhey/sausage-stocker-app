@@ -38,3 +38,7 @@ quarantine release and batch hold/discard need owner/admin. Add staff with `add_
 
 Known design limits: thaw rules and approved use-by deadlines apply to a whole batch (conservative: never later than permitted).
 The Settings page from Level 1 must keep critical <= high <= warning days (enforced by the database).
+
+## Level 3 (migration 0011)
+Apply `0011_level3_prerequisites.sql` after 0010, as its own query. It adds price/cost snapshots for new sales, `sales_line_facts` and `product_daily_net_movement`. Nothing existing is rewritten.
+Apply `0012_forecast_storage.sql` after 0011 (own query): saved forecast runs, `save_forecast_run()`, view `forecast_vs_actual`.

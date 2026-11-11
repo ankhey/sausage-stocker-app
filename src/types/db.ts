@@ -22,7 +22,7 @@ export interface Product {
   id: string; shop_id: string; internal_code: string; barcode: string | null; product_name: string;
   brand: string | null; category: Category; default_storage_condition: StorageCondition;
   packet_size: string | null; unit_of_measure: 'packets'; selling_price: number | null;
-  default_supplier_id: string | null; active: boolean; notes: string | null;
+  default_supplier_id: string | null; active: boolean; notes: string | null; created_at?: string;
 }
 export interface SupplierProduct {
   id: string; shop_id: string; supplier_id: string; product_id: string;

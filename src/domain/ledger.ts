@@ -13,6 +13,7 @@ export interface LedgerRow {
   // Level 2 columns (optional so Level 1 data and tests still type-check)
   sellable_quantity?: number; quarantined_quantity?: number; effective_expiry?: string;
   handling_deadline?: string | null; needs_verification?: boolean; today?: string;
+  purchase_cost_per_packet?: number | null; expiry_warning_days?: number;
 }
 export interface LedgerFilters {
   search: string; supplierId: string; productId: string; category: string; storage: string;

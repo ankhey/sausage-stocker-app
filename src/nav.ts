@@ -4,7 +4,7 @@ import type { MemberRole } from './types/db';
 /** Single source of truth for the sidebar, the topbar title and the quick-action console. Pure data: no React. */
 export type IconName =
   | 'home' | 'cart' | 'receive' | 'transfer' | 'undo' | 'sliders' | 'list' | 'clock' | 'activity' | 'tag' | 'truck'
-  | 'calendar' | 'gear' | 'plus' | 'chevron' | 'menu' | 'close' | 'sidebar' | 'logout';
+  | 'calendar' | 'gear' | 'chart' | 'check' | 'plus' | 'chevron' | 'menu' | 'close' | 'sidebar' | 'logout';
 
 /** Live counters shown next to menu items. Every one is computed from real records (see hooks/useAlerts). */
 export type BadgeKey = 'expiry' | 'quarantine' | 'verification' | 'pendingSales' | 'pendingReceipts' | 'deliveriesToday';
@@ -32,6 +32,12 @@ export const NAV_GROUPS: NavGroup[] = [
     { to: '/ledger', label: 'Batch Ledger', icon: 'list' },
     { to: '/expiry', label: 'Expiry Monitor', icon: 'clock', badges: ['expiry'] },
     { to: '/movements', label: 'Stock Movements', icon: 'activity' }
+  ] },
+  { id: 'analytics', label: 'Analytics', items: [
+    { to: '/analytics', label: 'Sales Analytics', icon: 'chart' },
+    { to: '/forecasts', label: 'Demand Forecasting', icon: 'activity' },
+    { to: '/expiry-risk', label: 'Expiry-Risk Analysis', icon: 'clock' },
+    { to: '/analytics/readiness', label: 'Data Readiness', icon: 'check' }
   ] },
   { id: 'catalogue', label: 'Catalogue', items: [
     { to: '/products', label: 'Products', icon: 'tag' },

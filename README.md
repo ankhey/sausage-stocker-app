@@ -82,6 +82,15 @@ and on the Products and Batch Ledger search boxes. It uses the phone's rear came
 - Single navigation config `src/nav.ts`; `tests/navigation.test.ts` checks every menu entry and quick action against the real routes.
 - Full UI-to-backend mapping: `docs/FUNCTIONALITY_MAP.md`. No database migration was needed for the redesign.
 
+## Level 3 progress
+Done so far (written; not yet run against a real database or browser):
+- Phase 1: readiness report, migration 0011, **Sales Analytics**, **Data Readiness** (forecast-confidence gate).
+- Phase 2: migration 0012, **Demand Forecasting** (per-product forecasts with ranges and confidence, saved runs, accuracy tracking),
+  **Expiry-Risk Analysis** (batch-level FEFO simulation, value at risk, configurable classes, suggestions).
+Not started: supplier schedule calculator and order cutoffs, supplier performance, purchasing engine and supplier comparison, proposed LPOs and approvals,
+official LPO register, GRN reconciliation, AI Analyst, purchasing reports, notifications.
+Apply migrations 0011 and 0012 in order, each as its own query.
+
 ## Level 2 progress
 All Level 2 screens are now written (not yet run against a real database or browser):
 - **Record Sales:** scan/type codes, multi-row sale, server-side FEFO, manual batch choice (owner/admin, reason), offline "Pending synchronization" with server re-validation.
