@@ -23,6 +23,19 @@ or if role filtering drifts. The database is always the real gatekeeper; the UI 
 | Supplier Schedules `/schedules` | `SchedulesPage` | `supplier_schedules`, `supplier_orders` | same tables | day 0–6, cutoff HH:MM or blank (unknown) | view: all; edit: owner/admin | field-level errors |
 | Settings `/settings` | `SettingsPage` | `shops`, `list_shop_members` | `shops` timezone, `seed_initial_suppliers`, `add_shop_member`, `remove_shop_member` | timezone, member email/role | view: all; shop settings: owner/admin; team: owner | saved / error messages |
 
+
+## Level 3 pages (analytics and purchasing)
+
+| Menu item (route) | Component | Reads | Writes | Notes |
+|---|---|---|---|---|
+| Sales Analytics `/analytics` | `AnalyticsPage` | `sales_line_facts`, `product_daily_net_movement`, `stock_returns`, products, suppliers, `batch_ledger` | none | stock-out days marked; value and profit use recorded prices only |
+| Demand Forecasting `/forecasts` | `DemandForecastPage` | `product_daily_sales`, `product_daily_net_movement`, readiness counts, `forecast_vs_actual` | `save_forecast_run` (owner/admin, append-only) | forecasts are computed in the browser by deterministic code and stored only when saved |
+| Expiry-Risk Analysis `/expiry-risk` | `ExpiryRiskPage` | forecasts, `batch_ledger` | none (settings kept on the device) | batch-level FEFO simulation; suggestions never extend printed expiry |
+| Data Readiness `/analytics/readiness` | `ReadinessPage` | counts from products, links, sales, movements, orders | none | caps forecast confidence |
+| Order Planner `/planner` (owner/admin) | `OrderPlannerPage` | forecasts, `batch_ledger`, suppliers, `supplier_schedules`, `supplier_schedule_exceptions`, `supplier_orders`, `supplier_products`, `inventory_batches` | none: recommendations only, nothing is ordered | quantity from a day-by-day FEFO simulation with MOQ, pack size and an expiry limit |
+| Supplier Performance `/supplier-performance` | `SupplierPerformancePage` | same supplier records | none | lead time, on-time rate and shelf life on receipt come from your own records |
+| Supplier Schedules `/schedules` (extended) | `SchedulesPage` | adds `supplier_schedule_exceptions` | exceptions insert/delete (owner/admin RLS) | unavailable days, extra orders, cutoff overrides, occasional-route confirmation |
+
 ## Live indicators (all from real records)
 
 | Indicator | Source | Refresh |
@@ -55,5 +68,5 @@ The console is hidden on `/sales` and `/receive`, which have their own sticky ac
 
 ## Not built (not shown as available)
 
-Order Planner / purchasing forecast / proposed LPOs and approval tracking, backup and restore, push notifications.
+Proposed LPOs and approval tracking, official LPO register, GRN reconciliation, AI Analyst, purchasing and inventory reports, notifications, backup and restore.
 They have no menu entry or button, so nothing in the interface pretends to do them.

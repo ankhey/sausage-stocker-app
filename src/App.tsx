@@ -21,6 +21,8 @@ import { AnalyticsPage } from './pages/AnalyticsPage';
 import { ReadinessPage } from './pages/ReadinessPage';
 import { DemandForecastPage } from './pages/DemandForecastPage';
 import { ExpiryRiskPage } from './pages/ExpiryRiskPage';
+import { OrderPlannerPage } from './pages/OrderPlannerPage';
+import { SupplierPerformancePage } from './pages/SupplierPerformancePage';
 
 function Gate() {
   const { session, shopId, loading, error } = useAuth();
@@ -46,6 +48,8 @@ function Gate() {
         <Route path="analytics/readiness" element={<ReadinessPage />} />
         <Route path="forecasts" element={<DemandForecastPage />} />
         <Route path="expiry-risk" element={<ExpiryRiskPage />} />
+        <Route path="planner" element={<OrderPlannerPage />} />
+        <Route path="supplier-performance" element={<SupplierPerformancePage />} />
         <Route path="ledger" element={<LedgerPage />} />
         <Route path="ledger/:batchId" element={<BatchHistoryPage />} />
         <Route path="settings" element={<SettingsPage />} />

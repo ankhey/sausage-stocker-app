@@ -8,7 +8,7 @@ import { assessReadiness, ConfidenceCap } from '../domain/readiness';
 import type { Product } from '../types/db';
 
 export interface ForecastData {
-  today: string; products: Product[]; forecasts: ProductForecast[]; soldToday: Record<string, number>;
+  today: string; timezone: string; products: Product[]; forecasts: ProductForecast[]; soldToday: Record<string, number>;
   cap: ConfidenceCap; capSummary: string; dataFrom: string; dataTo: string;
 }
 
@@ -16,7 +16,8 @@ export interface ForecastData {
 export async function loadForecasts(shopId: string): Promise<ForecastData> {
   const shop = await supabase.from('shops').select('timezone').eq('id', shopId).single();
   if (shop.error) throw toAppError(shop.error);
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: (shop.data as { timezone: string }).timezone });
+  const timezone = (shop.data as { timezone: string }).timezone;
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: timezone });
   const since = addDays(today, -90);
   const [products, sales, net, stats] = await Promise.all([
     listProducts(),
@@ -49,7 +50,7 @@ export async function loadForecasts(shopId: string): Promise<ForecastData> {
       censored: out.get(p.id) ?? new Set<string>(), readinessCap: readiness.forecastCap
     });
   });
-  return { today, products: active, forecasts, soldToday, cap: readiness.forecastCap, capSummary: readiness.summary, dataFrom: addDays(yesterday, -83), dataTo: yesterday };
+  return { today, timezone, products: active, forecasts, soldToday, cap: readiness.forecastCap, capSummary: readiness.summary, dataFrom: addDays(yesterday, -83), dataTo: yesterday };
 }
 
 /** Stores the run so its accuracy can be measured later. Same idempotency key = stored once. */

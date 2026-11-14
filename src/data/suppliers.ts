@@ -43,3 +43,18 @@ export async function updateSupplierProduct(id: string, v: Record<string, unknow
   const res = await supabase.from('supplier_products').update(v).eq('id', id);
   if (res.error) throw toAppError(res.error);
 }
+
+export interface ExceptionRow {
+  id: string; supplier_id: string; schedule_id: string | null; exception_date: string;
+  kind: 'unavailable' | 'extra' | 'cutoff_override' | 'confirmed'; delivery_date: string | null; cutoff_time: string | null; note: string | null;
+}
+export const listExceptions = async (supplierId: string): Promise<ExceptionRow[]> =>
+  unwrap(await supabase.from('supplier_schedule_exceptions').select('*').eq('supplier_id', supplierId).order('exception_date', { ascending: false }).limit(60));
+export async function saveException(shopId: string, supplierId: string, v: Record<string, unknown>) {
+  const res = await supabase.from('supplier_schedule_exceptions').insert({ ...v, shop_id: shopId, supplier_id: supplierId });
+  if (res.error) throw toAppError(res.error);
+}
+export async function deleteException(id: string) {
+  const res = await supabase.from('supplier_schedule_exceptions').delete().eq('id', id);
+  if (res.error) throw toAppError(res.error);
+}

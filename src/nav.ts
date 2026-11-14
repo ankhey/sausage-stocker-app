@@ -39,6 +39,10 @@ export const NAV_GROUPS: NavGroup[] = [
     { to: '/expiry-risk', label: 'Expiry-Risk Analysis', icon: 'clock' },
     { to: '/analytics/readiness', label: 'Data Readiness', icon: 'check' }
   ] },
+  { id: 'purchasing', label: 'Purchasing', items: [
+    { to: '/planner', label: 'Order Planner', icon: 'list', action: 'adjust' },
+    { to: '/supplier-performance', label: 'Supplier Performance', icon: 'truck' }
+  ] },
   { id: 'catalogue', label: 'Catalogue', items: [
     { to: '/products', label: 'Products', icon: 'tag' },
     { to: '/suppliers', label: 'Suppliers', icon: 'truck' },

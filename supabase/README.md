@@ -42,3 +42,4 @@ The Settings page from Level 1 must keep critical <= high <= warning days (enfor
 ## Level 3 (migration 0011)
 Apply `0011_level3_prerequisites.sql` after 0010, as its own query. It adds price/cost snapshots for new sales, `sales_line_facts` and `product_daily_net_movement`. Nothing existing is rewritten.
 Apply `0012_forecast_storage.sql` after 0011 (own query): saved forecast runs, `save_forecast_run()`, view `forecast_vs_actual`.
+Apply `0013_procurement_foundation.sql` after 0012 (own query): `supplier_schedule_exceptions` (unavailable days, extra orders, cutoff overrides, route confirmation) and `supplier_products.pack_multiple`.

@@ -84,12 +84,13 @@ and on the Products and Batch Ledger search boxes. It uses the phone's rear came
 
 ## Level 3 progress
 Done so far (written; not yet run against a real database or browser):
-- Phase 1: readiness report, migration 0011, **Sales Analytics**, **Data Readiness** (forecast-confidence gate).
-- Phase 2: migration 0012, **Demand Forecasting** (per-product forecasts with ranges and confidence, saved runs, accuracy tracking),
-  **Expiry-Risk Analysis** (batch-level FEFO simulation, value at risk, configurable classes, suggestions).
-Not started: supplier schedule calculator and order cutoffs, supplier performance, purchasing engine and supplier comparison, proposed LPOs and approvals,
-official LPO register, GRN reconciliation, AI Analyst, purchasing reports, notifications.
-Apply migrations 0011 and 0012 in order, each as its own query.
+- Phase 1: readiness report, migration 0011, **Sales Analytics**, **Data Readiness**.
+- Phase 2: migration 0012, **Demand Forecasting**, **Expiry-Risk Analysis**.
+- Phase 3: migration 0013, **supplier schedule calculator** (Supplier 1's three arrangements, Supplier 3's two routes, no-schedule Supplier 2, cutoffs,
+  exceptions), **supplier performance and lead-time learning**, **purchasing engine and supplier comparison**, **Order Planner** (recommendations only),
+  **Supplier Performance** page, and an exceptions form on Supplier Schedules.
+Not started: proposed LPOs with verification and approval, official LPO register, GRN reconciliation, AI Analyst, purchasing/inventory reports, notifications.
+Apply migrations 0011, 0012 and 0013 in order, each as its own query.
 
 ## Level 2 progress
 All Level 2 screens are now written (not yet run against a real database or browser):

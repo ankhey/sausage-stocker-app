@@ -47,3 +47,8 @@ Method: static inspection of migrations 0001-0010 and the source tree, then the 
 - Forecast engine: `domain/forecast.ts` (flat average under 14 usable days, weighted average 14-27, smoothing with weekday factors from 28,
   damped trend from 42; stock-out days excluded; MAE, bias, WAPE and a rolling backtest; confidence capped by the readiness gate).
 - Batch expiry simulation: `domain/batchSim.ts` (FEFO against forecast demand with low/high range, value at risk at purchase cost, configurable classes).
+
+## Phase 3 additions (migration 0013)
+- `supplier_schedule_exceptions` and `supplier_products.pack_multiple`.
+- `domain/schedule.ts`, `domain/supplierPerformance.ts`, `domain/purchasing.ts` (all pure and tested).
+- Still missing for full procurement: confirmed purchase orders (so incoming stock is not yet counted), fulfilment and short-delivery data (needs GRNs).
