@@ -23,6 +23,9 @@ import { DemandForecastPage } from './pages/DemandForecastPage';
 import { ExpiryRiskPage } from './pages/ExpiryRiskPage';
 import { OrderPlannerPage } from './pages/OrderPlannerPage';
 import { SupplierPerformancePage } from './pages/SupplierPerformancePage';
+import { ProposedLposPage } from './pages/ProposedLposPage';
+import { LpoDetailPage } from './pages/LpoDetailPage';
+import { OfficialLposPage } from './pages/OfficialLposPage';
 
 function Gate() {
   const { session, shopId, loading, error } = useAuth();
@@ -49,6 +52,9 @@ function Gate() {
         <Route path="forecasts" element={<DemandForecastPage />} />
         <Route path="expiry-risk" element={<ExpiryRiskPage />} />
         <Route path="planner" element={<OrderPlannerPage />} />
+        <Route path="lpos" element={<ProposedLposPage />} />
+        <Route path="lpos/:id" element={<LpoDetailPage />} />
+        <Route path="official-lpos" element={<OfficialLposPage />} />
         <Route path="supplier-performance" element={<SupplierPerformancePage />} />
         <Route path="ledger" element={<LedgerPage />} />
         <Route path="ledger/:batchId" element={<BatchHistoryPage />} />

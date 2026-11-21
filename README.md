@@ -83,14 +83,16 @@ and on the Products and Batch Ledger search boxes. It uses the phone's rear came
 - Full UI-to-backend mapping: `docs/FUNCTIONALITY_MAP.md`. No database migration was needed for the redesign.
 
 ## Level 3 progress
-Done so far (written; not yet run against a real database or browser):
+Written, not yet run against a real database or browser:
 - Phase 1: readiness report, migration 0011, **Sales Analytics**, **Data Readiness**.
 - Phase 2: migration 0012, **Demand Forecasting**, **Expiry-Risk Analysis**.
-- Phase 3: migration 0013, **supplier schedule calculator** (Supplier 1's three arrangements, Supplier 3's two routes, no-schedule Supplier 2, cutoffs,
-  exceptions), **supplier performance and lead-time learning**, **purchasing engine and supplier comparison**, **Order Planner** (recommendations only),
-  **Supplier Performance** page, and an exceptions form on Supplier Schedules.
-Not started: proposed LPOs with verification and approval, official LPO register, GRN reconciliation, AI Analyst, purchasing/inventory reports, notifications.
-Apply migrations 0011, 0012 and 0013 in order, each as its own query.
+- Phase 3: migration 0013, schedule calculator (Supplier 1, 2, 3 arrangements, cutoffs, exceptions), supplier performance and lead-time learning,
+  purchasing engine with supplier comparison, **Order Planner**, **Supplier Performance**.
+- Phase 4: migration 0014, **Proposed LPOs** (draft, pending, verified, approved, cancelled; amendments as revisions; audit history; print/PDF),
+  **Official LPO Register** (official LPO recorded separately from the approved proposal), "Create proposed LPO" from the Order Planner.
+Not started: GRN reconciliation (partial, short, excess and rejected deliveries, linking to stock receiving), AI Analyst, purchasing and inventory reports,
+notifications and alerts for order windows and pending approvals.
+Apply migrations 0011, 0012, 0013 and 0014 in order, each as its own query. Set the shop address and phone in Settings so they print on LPOs.
 
 ## Level 2 progress
 All Level 2 screens are now written (not yet run against a real database or browser):

@@ -214,3 +214,18 @@ tr.row-expired td{background:rgba(185,28,28,.08)}tr.row-expiring_soon td{backgro
   table.stack-mobile tr.row-expiring_soon{border-left-color:var(--warn)}
   table.stack-mobile tr.inactive{opacity:.6}
 }
+
+/* ===== Printing (proposed LPO as a document / PDF) ===== */
+@media print{
+  .sidebar,.topbar,.console-wrap,.scrim,.no-print,.sticky-actions{display:none!important}
+  .main{margin-left:0!important}
+  html,body,.app{background:#fff!important;color:#000!important}
+  .content{max-width:none;padding:0}
+  .card{box-shadow:none;border:0;padding:0}
+  a{color:#000;text-decoration:none}
+  .chip{border:1px solid #000;color:#000!important}
+  input,select,textarea{border:0;padding:0}
+  .table-wrap{overflow:visible}
+  table.stack-mobile{display:table!important;font-size:11pt}
+  table.stack-mobile thead{display:table-header-group!important}
+}

@@ -1,8 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useShopId } from '../auth/AuthProvider';
 import { PageHeader, State } from '../components/ui';
+import { createLpo } from '../data/lpo';
 import { loadPlanner } from '../data/planner';
+import { lposFromPlans, PlannedLpo } from '../domain/lpo';
+import { uid } from '../domain/receipt';
+import { toAppError } from '../lib/errors';
 import { OptionResult, ProductPlan } from '../domain/purchasing';
 import { useQuery } from '../hooks/useQuery';
 
@@ -64,6 +68,9 @@ export function OrderPlannerPage() {
   const shopId = useShopId();
   const q = useQuery(() => loadPlanner(shopId), [shopId]);
   const [supplier, setSupplier] = useState('');
+  const [creating, setCreating] = useState<string | null>(null);
+  const [createErr, setCreateErr] = useState<string | null>(null);
+  const navigate = useNavigate();
   const d = q.data;
 
   const view = useMemo(() => {
@@ -81,12 +88,21 @@ export function OrderPlannerPage() {
     return {
       today: orders.filter((p) => p.urgency === 'today'), soon: orders.filter((p) => p.urgency === 'soon'), later: orders.filter((p) => p.urgency === 'later'),
       none: plans.filter((p) => p.status === 'no_order'), attention: plans.filter((p) => ['no_forecast', 'no_supplier', 'confirm_needed'].includes(p.status)),
-      orders, bySupplier: [...bySupplier.values()],
+      orders, bySupplier: [...bySupplier.values()], lpos: lposFromPlans(plans.filter((p) => !supplier || p.recommended?.supplierId === supplier)),
       value: orders.reduce((a, p) => a + (p.recommended?.orderValue ?? 0), 0),
       loss: orders.reduce((a, p) => a + (p.recommended?.expiryLossValue ?? 0), 0),
       unmet: orders.reduce((a, p) => a + (p.recommended ? p.recommended.unmetBeforeDelivery + p.recommended.unmetAfterReceipt : 0), 0)
     };
   }, [d, supplier]);
+
+  async function createFrom(g: PlannedLpo) {
+    setCreating(g.supplierId); setCreateErr(null);
+    try {
+      const r = await createLpo(shopId, uid(), { supplierId: g.supplierId, orderDate: g.orderDate, expectedDelivery: g.expectedDelivery, justification: 'Created from the Order Planner recommendations.', notes: '', otherCharges: 0, chargesNote: '' },
+        'planner', g.lines.map((l) => ({ product_id: l.productId, quantity: l.quantity, unit_price: l.unitPrice, justification: l.justification })));
+      navigate(`/lpos/${r.id}`);
+    } catch (e) { setCreateErr(`Not created: ${toAppError(e).message}`); } finally { setCreating(null); }
+  }
 
   const Section = ({ title, plans, note }: { title: string; plans: ProductPlan[]; note?: string }) => plans.length === 0 ? null : <>
     <h2>{title} ({plans.length})</h2>{note && <p className="muted">{note}</p>}{plans.map((p) => <PlanCard key={p.productId} plan={p} />)}</>;
@@ -106,6 +122,13 @@ export function OrderPlannerPage() {
       <select aria-label="Supplier" value={supplier} onChange={(e) => setSupplier(e.target.value)}><option value="">All suppliers</option>{d.suppliers.map((s) => <option key={s.supplier.id} value={s.supplier.id}>{s.supplier.supplier_name}</option>)}</select>
 
       {view.bySupplier.length > 0 && <><h2>By supplier</h2><ul className="list">{view.bySupplier.map((s) => <li key={s.name} className="card row between"><span>{s.name}<small className="muted block">{s.products} product(s) · {s.packets} packets</small></span><strong>{s.priced === s.products ? money(s.value) : `${money(s.value)}+`}</strong></li>)}</ul></>}
+
+      {view.lpos.length > 0 && <>
+        <h2>Prepare proposed LPOs</h2>
+        <p className="muted">Creates an internal draft you can edit, verify and approve. It does not order anything.</p>
+        {createErr && <div className="banner error-banner" role="alert">{createErr}</div>}
+        {view.lpos.map((g) => <div key={g.supplierId} className="card row between"><span>{g.supplierName}<small className="muted block">{g.lines.length} product(s) · {g.lines.reduce((a, l) => a + l.quantity, 0)} packets · order {g.orderDate}</small></span><button className="primary" onClick={() => void createFrom(g)} disabled={creating !== null}>{creating === g.supplierId ? 'Creating…' : 'Create proposed LPO'}</button></div>)}
+      </>}
 
       <Section title="Order today" plans={view.today} note="Check the order cutoff with the supplier; times marked unknown have not been recorded." />
       <Section title="Order soon" plans={view.soon} />

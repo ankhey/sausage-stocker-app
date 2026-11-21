@@ -56,11 +56,12 @@ export function SettingsPage() {
   const canWrite = useCanWrite();
   const { session, role } = useAuth();
   const shop = useQuery(async () => {
-    const { data, error } = await supabase.from('shops').select('name, timezone').eq('id', shopId).single();
+    const { data, error } = await supabase.from('shops').select('name, timezone, address, phone, email').eq('id', shopId).single();
     if (error) throw toAppError(error);
-    return data as { name: string; timezone: string };
+    return data as { name: string; timezone: string; address: string | null; phone: string | null; email: string | null };
   }, [shopId]);
   const [tz, setTz] = useState<string | null>(null);
+  const [contact, setContact] = useState<{ address?: string; phone?: string; email?: string }>({});
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -68,7 +69,8 @@ export function SettingsPage() {
     setMsg(null); setErr(null);
     const timezone = (tz ?? shop.data?.timezone ?? 'UTC').trim();
     try { new Intl.DateTimeFormat('en', { timeZone: timezone }); } catch { setErr('Unknown timezone. Use a name like Region/City.'); return; }
-    const { error } = await supabase.from('shops').update({ timezone }).eq('id', shopId);
+    const val = (k: 'address' | 'phone' | 'email') => ((contact[k] ?? shop.data?.[k] ?? '') as string).trim() || null;
+    const { error } = await supabase.from('shops').update({ timezone, address: val('address'), phone: val('phone'), email: val('email') }).eq('id', shopId);
     if (error) setErr(toAppError(error).message); else { setMsg('Saved.'); shop.reload(); }
   }
 
@@ -86,6 +88,12 @@ export function SettingsPage() {
       <p><strong>{shop.data.name}</strong><small className="muted block">{session?.user.email} · {role}</small></p>
       <label className="field"><span>Timezone (used to decide when a batch has expired)</span>
         <input value={tz ?? shop.data.timezone} onChange={(e) => setTz(e.target.value)} disabled={!canWrite} /></label>
+      <p className="muted">Shop details printed on purchase documents:</p>
+      <label className="field"><span>Address</span><input value={contact.address ?? shop.data.address ?? ''} onChange={(e) => setContact({ ...contact, address: e.target.value })} disabled={!canWrite} /></label>
+      <div className="pair">
+        <label className="field"><span>Phone</span><input value={contact.phone ?? shop.data.phone ?? ''} onChange={(e) => setContact({ ...contact, phone: e.target.value })} disabled={!canWrite} /></label>
+        <label className="field"><span>Email</span><input type="email" value={contact.email ?? shop.data.email ?? ''} onChange={(e) => setContact({ ...contact, email: e.target.value })} disabled={!canWrite} /></label>
+      </div>
       <p className="muted">Expiry warning thresholds are edited on the Expiry page.</p>
       {canWrite && <div className="row"><button className="primary" onClick={saveShop}>Save settings</button><button onClick={seed}>Seed 3 starter suppliers</button></div>}
       {msg && <p role="status">{msg}</p>}

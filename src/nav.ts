@@ -7,13 +7,14 @@ export type IconName =
   | 'calendar' | 'gear' | 'chart' | 'check' | 'plus' | 'chevron' | 'menu' | 'close' | 'sidebar' | 'logout';
 
 /** Live counters shown next to menu items. Every one is computed from real records (see hooks/useAlerts). */
-export type BadgeKey = 'expiry' | 'quarantine' | 'verification' | 'pendingSales' | 'pendingReceipts' | 'deliveriesToday';
+export type BadgeKey = 'expiry' | 'quarantine' | 'verification' | 'pendingSales' | 'pendingReceipts' | 'deliveriesToday' | 'lpo';
 export const BADGE_TONE: Record<BadgeKey, 'alert' | 'warn' | 'info'> = {
-  expiry: 'alert', quarantine: 'warn', verification: 'warn', pendingSales: 'warn', pendingReceipts: 'warn', deliveriesToday: 'info'
+  expiry: 'alert', quarantine: 'warn', verification: 'warn', pendingSales: 'warn', pendingReceipts: 'warn', deliveriesToday: 'info', lpo: 'warn'
 };
 export const BADGE_HINT: Record<BadgeKey, string> = {
   expiry: 'expired or critical batches', quarantine: 'customer returns awaiting a decision', verification: 'batches awaiting verification',
-  pendingSales: 'sales waiting to synchronize', pendingReceipts: 'deliveries waiting to synchronize', deliveriesToday: 'suppliers expected today'
+  pendingSales: 'sales waiting to synchronize', pendingReceipts: 'deliveries waiting to synchronize', deliveriesToday: 'suppliers expected today',
+  lpo: 'proposed LPOs awaiting verification or approval'
 };
 
 export interface NavItem { to: string; label: string; icon: IconName; action?: Action; badges?: BadgeKey[] }
@@ -41,6 +42,8 @@ export const NAV_GROUPS: NavGroup[] = [
   ] },
   { id: 'purchasing', label: 'Purchasing', items: [
     { to: '/planner', label: 'Order Planner', icon: 'list', action: 'adjust' },
+    { to: '/lpos', label: 'Proposed LPOs', icon: 'receive', action: 'adjust', badges: ['lpo'] },
+    { to: '/official-lpos', label: 'Official LPO Register', icon: 'check', action: 'receive' },
     { to: '/supplier-performance', label: 'Supplier Performance', icon: 'truck' }
   ] },
   { id: 'catalogue', label: 'Catalogue', items: [

@@ -7,6 +7,9 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const routes = new Set<string>([...app.matchAll(/path="([^"]+)"/g)].map((m) => `/${m[1]}`));
 if (app.includes('<Route index')) routes.add('/');
 const items = NAV_GROUPS.flatMap((g) => g.items);
+// A route such as /lpos/:id also serves /lpos/new (the editor opens in "new" mode), so links are matched against route patterns.
+const patterns = [...routes].map((r) => new RegExp(`^${r.replace(/:[^/]+/g, '[^/]+')}$`));
+const isRoute = (path: string) => patterns.some((p) => p.test(path));
 const labels = (role: Parameters<typeof visibleGroups>[0]) => visibleGroups(role).flatMap((g) => g.items.map((i) => i.label));
 
 describe('navigation maps to real pages', () => {
@@ -25,7 +28,7 @@ describe('navigation maps to real pages', () => {
   it('every literal link in the app points at an existing route', () => {
     const files: string[] = [];
     (function walk(d: string) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : p.endsWith('.tsx') && files.push(p); } })('src');
-    for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/\bto="(\/[^"?#]*)"/g)) expect(routes.has(m[1])).toBe(true);
+    for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/\bto="(\/[^"?#]*)"/g)) expect(isRoute(m[1])).toBe(true);
   });
   it('finds the menu item for sub-pages such as a batch history', () => {
     expect(locate('/ledger/abc-123')?.item.label).toBe('Batch Ledger');

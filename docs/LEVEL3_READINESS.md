@@ -52,3 +52,7 @@ Method: static inspection of migrations 0001-0010 and the source tree, then the 
 - `supplier_schedule_exceptions` and `supplier_products.pack_multiple`.
 - `domain/schedule.ts`, `domain/supplierPerformance.ts`, `domain/purchasing.ts` (all pure and tested).
 - Still missing for full procurement: confirmed purchase orders (so incoming stock is not yet counted), fulfilment and short-delivery data (needs GRNs).
+
+## Phase 4 additions (migration 0014)
+- Tables: `proposed_lpos`, `proposed_lpo_items` (per revision), `lpo_status_history` (append-only), `official_lpos`, `official_lpo_items`; view `proposed_lpo_summary`.
+- Chain implemented: Proposed LPO -> approved -> official LPO recorded. Still to build: official LPO -> GRN -> actual batch receipts (the receiving workflow already exists and is idempotent).

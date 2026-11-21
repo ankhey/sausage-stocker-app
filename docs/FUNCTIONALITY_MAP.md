@@ -36,6 +36,20 @@ or if role filtering drifts. The database is always the real gatekeeper; the UI 
 | Supplier Performance `/supplier-performance` | `SupplierPerformancePage` | same supplier records | none | lead time, on-time rate and shelf life on receipt come from your own records |
 | Supplier Schedules `/schedules` (extended) | `SchedulesPage` | adds `supplier_schedule_exceptions` | exceptions insert/delete (owner/admin RLS) | unavailable days, extra orders, cutoff overrides, occasional-route confirmation |
 
+
+## Level 3 purchasing documents (phase 4)
+
+| Menu item (route) | Component | Reads | Writes (database function) | Who |
+|---|---|---|---|---|
+| Proposed LPOs `/lpos` | `ProposedLposPage` | `proposed_lpo_summary` | none | owner/admin |
+| Proposed LPO `/lpos/:id` and `/lpos/new` | `LpoDetailPage` | `proposed_lpos`, `proposed_lpo_items`, `lpo_status_history`, `official_lpos`, suppliers, products, `supplier_products`, shop contact | `create_proposed_lpo`, `save_proposed_lpo_draft` (drafts only), `transition_proposed_lpo` (submit, verify, return, approve, cancel), `amend_proposed_lpo` (new revision), `register_official_lpo` | prepare, submit, verify, amend, record official: owner/admin; approve and cancel a recorded LPO: owner |
+| Official LPO Register `/official-lpos` | `OfficialLposPage` | `official_lpos`, suppliers, `proposed_lpo_summary` | none | owner, admin, inventory operator (read) |
+| Order Planner (extended) | `OrderPlannerPage` | as before | `create_proposed_lpo` via "Create proposed LPO" (one per supplier) | owner/admin |
+
+Rules enforced by the database: no skipped steps, every priced line before submission, only the owner approves, approved lines are never edited in place
+(an amendment creates a new revision and restarts verification and approval), official quantities cannot exceed the approved quantities, official LPO numbers are unique,
+and the status history is append-only. Sidebar badge on Proposed LPOs counts LPOs awaiting verification or approval.
+
 ## Live indicators (all from real records)
 
 | Indicator | Source | Refresh |
@@ -68,5 +82,5 @@ The console is hidden on `/sales` and `/receive`, which have their own sticky ac
 
 ## Not built (not shown as available)
 
-Proposed LPOs and approval tracking, official LPO register, GRN reconciliation, AI Analyst, purchasing and inventory reports, notifications, backup and restore.
+GRN reconciliation against official LPOs, AI Analyst, purchasing and inventory reports, notifications, backup and restore.
 They have no menu entry or button, so nothing in the interface pretends to do them.
